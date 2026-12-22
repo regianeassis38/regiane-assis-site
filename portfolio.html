@@ -351,15 +351,26 @@
   .pg-cta .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
   .pg-voltar{display:inline-flex;align-items:center;gap:8px;margin-top:34px;font-size:.9rem;font-weight:600;color:var(--verde);text-decoration:none}
   .pg-voltar:hover{color:var(--bronze)}
-  .pg-empresas{display:grid;grid-template-columns:repeat(3,225px);gap:10px;justify-content:center;margin:0 auto}
-  .pg-empresa{background:#202020;border-radius:var(--raio);overflow:hidden;border:1px solid rgba(255,255,255,.08);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+  .emp-slider{position:relative;max-width:800px;margin:0 auto;padding:0 52px}
+  .emp-view{overflow:hidden;width:100%;padding:8px 0 18px}
+  .pg-empresas{display:flex;gap:10px;width:max-content;will-change:transform}
+  .pg-empresas.anim{transition:transform .9s cubic-bezier(.65,0,.35,1)}
+  .emp-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(11,94,87,.25);background:#fff;color:var(--verde);font-size:1.3rem;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(11,94,87,.12);transition:background .3s,color .3s,transform .3s}
+  .emp-btn:hover{background:var(--verde);color:#fff}
+  .emp-btn:focus-visible{outline:2px solid var(--verde-3);outline-offset:3px}
+  .emp-prev{left:0}.emp-next{right:0}
+  .emp-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+  .emp-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(11,94,87,.25);cursor:pointer;transition:width .4s,background .4s}
+  .emp-dots button.on{width:24px;border-radius:6px;background:var(--verde)}
+  .pg-empresa{flex:0 0 225px;background:#202020;border-radius:var(--raio);overflow:hidden;border:1px solid rgba(255,255,255,.08);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
   .pg-empresa:hover{transform:translateY(-6px);box-shadow:var(--sombra)}
   .pg-empresa img{width:100%;height:270px;object-fit:cover}
   .pg-empresa div{padding:12px 12px 14px}
   .pg-empresa h3{font-size:.95rem;color:#fff;margin-bottom:4px}
   .pg-empresa p{font-size:.75rem;color:#B9D1C9}
   .pg-empresa img.claro{background:#fff;object-fit:cover;object-position:50% 50%;padding:0}
-  @media (max-width:900px){.pg-empresas{grid-template-columns:repeat(2,225px)}}
+  @media (max-width:560px){.emp-slider{padding:0 46px}.emp-btn{width:36px;height:36px}}
+  @media (prefers-reduced-motion:reduce){.pg-empresas.anim{transition:none}}
   @media (max-width:1024px){
     .pg-etapas{grid-template-columns:1fr 1fr}
     .pg-principios{grid-template-columns:1fr}
@@ -534,36 +545,43 @@
       <span class="eyebrow revela">Empresas</span>
       <h2 class="revela">Empresas e projetos.</h2>
     </div>
-    <div class="pg-empresas">
-      <article class="pg-empresa revela">
-        <img src="assets/cliente-af-vertice.png" alt="Logotipo AF Vértice" width="480" height="480" loading="lazy">
-        <div><h3>AF Vértice</h3></div>
-      </article>
-      <article class="pg-empresa revela d1">
-        <img src="assets/cliente-trafego-master.png" alt="Logotipo Tráfego Master" width="480" height="475" loading="lazy">
-        <div><h3>Tráfego Master</h3><p>Criação de sites e ferramentas.</p></div>
-      </article>
-      <article class="pg-empresa revela d2">
-        <img src="assets/cliente-orqiva.png" alt="Logotipo Orqiva" width="480" height="460" loading="lazy">
-        <div><h3>Orqiva</h3></div>
-      </article>
-      <article class="pg-empresa revela d3">
-        <img class="claro" src="assets/cliente-ferrart.png" alt="Logotipo Ferrart Serralheria" width="480" height="270" loading="lazy">
-        <div><h3>Ferrart Serralheria</h3></div>
-      </article>
-      <article class="pg-empresa revela d4">
-        <img src="assets/cliente-potencial.png" alt="Logotipo Potencial Peças e Serviços" width="480" height="480" loading="lazy">
-        <div><h3>Potencial Peças e Serviços</h3></div>
-      </article>
-      <article class="pg-empresa revela d5">
-        <img src="assets/cliente-alfa-turbo.png" alt="Logotipo Alfa Turbo Diesel" width="480" height="480" loading="lazy">
-        <div><h3>Alfa Turbo Diesel</h3></div>
-      </article>
-      <article class="pg-empresa revela d6">
-        <img src="assets/cliente-predestinado.png" alt="Logotipo Predestinado" width="480" height="480" loading="lazy">
-        <div><h3>Predestinado</h3></div>
-      </article>
+    <div class="emp-slider revela" id="empSlider" aria-roledescription="carrossel" aria-label="Empresas atendidas">
+      <button class="emp-btn emp-prev" id="empPrev" aria-label="Empresa anterior">&#10094;</button>
+      <div class="emp-view">
+        <div class="pg-empresas" id="empTrack">
+        <article class="pg-empresa">
+          <img src="assets/cliente-af-vertice.png" alt="Logotipo AF Vértice" width="480" height="480" loading="lazy">
+          <div><h3>AF Vértice</h3></div>
+        </article>
+        <article class="pg-empresa">
+          <img src="assets/cliente-trafego-master.png" alt="Logotipo Tráfego Master" width="480" height="480" loading="lazy">
+          <div><h3>Tráfego Master</h3><p>Criação de sites e ferramentas.</p></div>
+        </article>
+        <article class="pg-empresa">
+          <img src="assets/cliente-orqiva.png" alt="Logotipo Orqiva" width="480" height="480" loading="lazy">
+          <div><h3>Orqiva</h3></div>
+        </article>
+        <article class="pg-empresa">
+          <img class="claro" src="assets/cliente-ferrart.png" alt="Logotipo Ferrart Serralheria" width="480" height="480" loading="lazy">
+          <div><h3>Ferrart Serralheria</h3></div>
+        </article>
+        <article class="pg-empresa">
+          <img src="assets/cliente-potencial.png" alt="Logotipo Potencial Peças e Serviços" width="480" height="480" loading="lazy">
+          <div><h3>Potencial Peças e Serviços</h3></div>
+        </article>
+        <article class="pg-empresa">
+          <img src="assets/cliente-alfa-turbo.png" alt="Logotipo Alfa Turbo Diesel" width="480" height="480" loading="lazy">
+          <div><h3>Alfa Turbo Diesel</h3></div>
+        </article>
+        <article class="pg-empresa">
+          <img src="assets/cliente-predestinado.png" alt="Logotipo Predestinado" width="480" height="480" loading="lazy">
+          <div><h3>Predestinado</h3></div>
+        </article>
+        </div>
+      </div>
+      <button class="emp-btn emp-next" id="empNext" aria-label="Próxima empresa">&#10095;</button>
     </div>
+    <div class="emp-dots" id="empDots"></div>
   </div>
 </section>
 
@@ -763,6 +781,72 @@
   document.getElementById('aceitarCookies').addEventListener('click', function () { guardar('todos'); esconderBanner(); });
   document.getElementById('recusarCookies').addEventListener('click', function () { guardar('essenciais'); esconderBanner(); });
   document.getElementById('reabrirCookies').addEventListener('click', mostrarBanner);
+})();
+</script>
+<script>
+(function(){
+  var track=document.getElementById('empTrack'); if(!track) return;
+  var view=track.parentElement, dotsBox=document.getElementById('empDots');
+  var prev=document.getElementById('empPrev'), next=document.getElementById('empNext');
+  var slider=document.getElementById('empSlider');
+  var originals=Array.prototype.slice.call(track.children);
+  var n=originals.length, idx=0, timer=null, busy=false, pausado=false;
+  var gap=10, step=0, visiveis=3;
+  originals.forEach(function(c){ var k=c.cloneNode(true); k.setAttribute('aria-hidden','true'); track.appendChild(k); });
+  originals.forEach(function(c,i){ var b=document.createElement('button'); b.setAttribute('aria-label','Ir para empresa '+(i+1)); b.addEventListener('click',function(){ go(i); }); dotsBox.appendChild(b); });
+  function medir(){
+    var c=originals[0]; step=c.getBoundingClientRect().width+gap;
+    visiveis=Math.max(1,Math.floor((view.clientWidth+gap)/step));
+    var maxIdx=n-1;
+    if(idx>maxIdx) idx=0;
+    mover(false);
+  }
+  function mover(anim){
+    track.classList.toggle('anim',!!anim);
+    track.style.transform='translate3d('+(-idx*step)+'px,0,0)';
+    var ativo=idx%n;
+    Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.classList.toggle('on',i===ativo); });
+  }
+  function go(i){
+    if(busy) return;
+    idx=i; busy=true; mover(true);
+    setTimeout(function(){ busy=false; },920);
+  }
+  function avancar(){
+    if(busy) return;
+    if(idx>=n){ idx=0; mover(false); }
+    busy=true; idx++; mover(true);
+    setTimeout(function(){
+      busy=false;
+      if(idx>=n){ idx=0; mover(false); }
+    },920);
+  }
+  function voltar(){
+    if(busy) return;
+    if(idx===0){ idx=n; mover(false); }
+    busy=true; idx--; mover(true);
+    setTimeout(function(){ busy=false; },920);
+  }
+  function iniciar(){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    parar(); timer=setInterval(function(){ if(!pausado && !document.hidden) avancar(); },3600);
+  }
+  function parar(){ if(timer){ clearInterval(timer); timer=null; } }
+  next.addEventListener('click',function(){ avancar(); iniciar(); });
+  prev.addEventListener('click',function(){ voltar(); iniciar(); });
+  slider.addEventListener('mouseenter',function(){ pausado=true; });
+  slider.addEventListener('mouseleave',function(){ pausado=false; });
+  slider.addEventListener('focusin',function(){ pausado=true; });
+  slider.addEventListener('focusout',function(){ pausado=false; });
+  var x0=null;
+  view.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; pausado=true; },{passive:true});
+  view.addEventListener('touchend',function(e){
+    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; pausado=false;
+    if(Math.abs(dx)>40){ dx<0?avancar():voltar(); iniciar(); }
+  });
+  track.addEventListener('transitionend',function(){ /* loop reset handled in avancar */ });
+  window.addEventListener('resize',medir);
+  medir(); iniciar();
 })();
 </script>
 </body>
