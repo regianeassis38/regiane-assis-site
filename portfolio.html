@@ -351,7 +351,7 @@
   .pg-cta .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
   .pg-voltar{display:inline-flex;align-items:center;gap:8px;margin-top:34px;font-size:.9rem;font-weight:600;color:var(--verde);text-decoration:none}
   .pg-voltar:hover{color:var(--bronze)}
-  .pg-empresas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:0 auto}
+  .pg-empresas{display:grid;grid-template-columns:repeat(3,225px);gap:10px;justify-content:center;margin:0 auto}
   .pg-empresa{background:#202020;border-radius:var(--raio);overflow:hidden;border:1px solid rgba(255,255,255,.08);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
   .pg-empresa:hover{transform:translateY(-6px);box-shadow:var(--sombra)}
   .pg-empresa img{width:100%;height:270px;object-fit:cover}
@@ -359,7 +359,7 @@
   .pg-empresa h3{font-size:.95rem;color:#fff;margin-bottom:4px}
   .pg-empresa p{font-size:.75rem;color:#B9D1C9}
   .pg-empresa img.claro{background:#fff;object-fit:cover;object-position:50% 50%;padding:0}
-  @media (max-width:900px){.pg-empresas{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:900px){.pg-empresas{grid-template-columns:repeat(2,225px)}}
   @media (max-width:1024px){
     .pg-etapas{grid-template-columns:1fr 1fr}
     .pg-principios{grid-template-columns:1fr}
@@ -550,6 +550,14 @@
       <article class="pg-empresa revela d3">
         <img class="claro" src="assets/cliente-ferrart.png" alt="Logotipo Ferrart Serralheria" width="480" height="270" loading="lazy">
         <div><h3>Ferrart Serralheria</h3></div>
+      </article>
+      <article class="pg-empresa revela d4">
+        <img src="assets/cliente-potencial.png" alt="Logotipo Potencial Peças e Serviços" width="480" height="480" loading="lazy">
+        <div><h3>Potencial Peças e Serviços</h3></div>
+      </article>
+      <article class="pg-empresa revela d5">
+        <img src="assets/cliente-alfa-turbo.png" alt="Logotipo Alfa Turbo Diesel" width="480" height="480" loading="lazy">
+        <div><h3>Alfa Turbo Diesel</h3></div>
       </article>
     </div>
   </div>
