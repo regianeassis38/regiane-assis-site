@@ -362,6 +362,12 @@
   .emp-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
   .emp-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(11,94,87,.25);cursor:pointer;transition:width .4s,background .4s}
   .emp-dots button.on{width:24px;border-radius:6px;background:var(--verde)}
+  .emp-progress{width:min(260px,70%);height:3px;margin:16px auto 0;background:rgba(11,94,87,.12);border-radius:3px;overflow:hidden}
+  .emp-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde-3),var(--verde));border-radius:3px}
+  .emp-progress i.run{animation:empFill 3.6s linear forwards}
+  .emp-slider.pausado .emp-progress i.run{animation-play-state:paused}
+  @keyframes empFill{to{width:100%}}
+  @media (prefers-reduced-motion:reduce){.emp-progress i.run{animation:none;width:0}}
   .pg-empresa{flex:0 0 225px;background:#202020;border-radius:var(--raio);overflow:hidden;border:1px solid rgba(255,255,255,.08);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
   .pg-empresa:hover{transform:translateY(-6px);box-shadow:var(--sombra)}
   .pg-empresa img{width:100%;height:270px;object-fit:cover}
@@ -582,6 +588,7 @@
       <button class="emp-btn emp-next" id="empNext" aria-label="Próxima empresa">&#10095;</button>
     </div>
     <div class="emp-dots" id="empDots"></div>
+    <div class="emp-progress" aria-hidden="true"><i id="empBar"></i></div>
   </div>
 </section>
 
@@ -788,65 +795,74 @@
   var track=document.getElementById('empTrack'); if(!track) return;
   var view=track.parentElement, dotsBox=document.getElementById('empDots');
   var prev=document.getElementById('empPrev'), next=document.getElementById('empNext');
-  var slider=document.getElementById('empSlider');
+  var slider=document.getElementById('empSlider'), bar=document.getElementById('empBar');
+  var reduzido=window.matchMedia('(prefers-reduced-motion: reduce)');
   var originals=Array.prototype.slice.call(track.children);
-  var n=originals.length, idx=0, timer=null, busy=false, pausado=false;
-  var gap=10, step=0, visiveis=3;
+  var n=originals.length, idx=0, busy=false, pausado=false, step=0, gap=10;
+  var TEMPO=3600, restante=TEMPO, inicio=0, timer=null;
   originals.forEach(function(c){ var k=c.cloneNode(true); k.setAttribute('aria-hidden','true'); track.appendChild(k); });
   originals.forEach(function(c,i){ var b=document.createElement('button'); b.setAttribute('aria-label','Ir para empresa '+(i+1)); b.addEventListener('click',function(){ go(i); }); dotsBox.appendChild(b); });
-  function medir(){
-    var c=originals[0]; step=c.getBoundingClientRect().width+gap;
-    visiveis=Math.max(1,Math.floor((view.clientWidth+gap)/step));
-    var maxIdx=n-1;
-    if(idx>maxIdx) idx=0;
-    mover(false);
+
+  function medir(){ step=originals[0].getBoundingClientRect().width+gap; mover(false); }
+  function reiniciarBarra(){
+    bar.classList.remove('run'); void bar.offsetWidth;
+    if(!reduzido.matches) bar.classList.add('run');
+  }
+  function agendar(ms){
+    clearTimeout(timer);
+    if(reduzido.matches || pausado) return;
+    inicio=Date.now();
+    timer=setTimeout(passoAutomatico, ms);
+  }
+  function passoAutomatico(){
+    if(busy){ agendar(400); return; }
+    restante=TEMPO; avancar();
+  }
+  function reiniciarCiclo(){
+    clearTimeout(timer); restante=TEMPO; reiniciarBarra(); agendar(TEMPO);
   }
   function mover(anim){
     track.classList.toggle('anim',!!anim);
     track.style.transform='translate3d('+(-idx*step)+'px,0,0)';
     var ativo=idx%n;
     Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.classList.toggle('on',i===ativo); });
+    reiniciarCiclo();
   }
-  function go(i){
-    if(busy) return;
-    idx=i; busy=true; mover(true);
-    setTimeout(function(){ busy=false; },920);
-  }
+  function travar(ms){ busy=true; setTimeout(function(){ busy=false; },ms); }
+  function go(i){ if(busy) return; idx=i; travar(920); mover(true); }
   function avancar(){
     if(busy) return;
     if(idx>=n){ idx=0; mover(false); }
-    busy=true; idx++; mover(true);
-    setTimeout(function(){
-      busy=false;
-      if(idx>=n){ idx=0; mover(false); }
-    },920);
+    idx++; travar(920); mover(true);
+    if(idx>=n){ setTimeout(function(){ if(idx>=n){ idx=0; mover(false); } },920); }
   }
   function voltar(){
     if(busy) return;
     if(idx===0){ idx=n; mover(false); }
-    busy=true; idx--; mover(true);
-    setTimeout(function(){ busy=false; },920);
+    idx--; travar(920); mover(true);
   }
-  function iniciar(){
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    parar(); timer=setInterval(function(){ if(!pausado && !document.hidden) avancar(); },3600);
+  function setPausa(v){
+    if(v===pausado) return;
+    if(v){ clearTimeout(timer); restante=Math.max(0,restante-(Date.now()-inicio)); }
+    pausado=v; slider.classList.toggle('pausado',v);
+    if(!v) agendar(restante);
   }
-  function parar(){ if(timer){ clearInterval(timer); timer=null; } }
-  next.addEventListener('click',function(){ avancar(); iniciar(); });
-  prev.addEventListener('click',function(){ voltar(); iniciar(); });
-  slider.addEventListener('mouseenter',function(){ pausado=true; });
-  slider.addEventListener('mouseleave',function(){ pausado=false; });
-  slider.addEventListener('focusin',function(){ pausado=true; });
-  slider.addEventListener('focusout',function(){ pausado=false; });
+
+  next.addEventListener('click',function(){ avancar(); });
+  prev.addEventListener('click',function(){ voltar(); });
+  slider.addEventListener('mouseenter',function(){ setPausa(true); });
+  slider.addEventListener('mouseleave',function(){ setPausa(false); });
+  slider.addEventListener('focusin',function(){ setPausa(true); });
+  slider.addEventListener('focusout',function(){ setPausa(false); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ setPausa(true); } else if(!slider.matches(':hover')){ setPausa(false); } });
   var x0=null;
-  view.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; pausado=true; },{passive:true});
+  view.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; setPausa(true); },{passive:true});
   view.addEventListener('touchend',function(e){
-    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; pausado=false;
-    if(Math.abs(dx)>40){ dx<0?avancar():voltar(); iniciar(); }
+    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; setPausa(false);
+    if(Math.abs(dx)>40){ dx<0?avancar():voltar(); }
   });
-  track.addEventListener('transitionend',function(){ /* loop reset handled in avancar */ });
   window.addEventListener('resize',medir);
-  medir(); iniciar();
+  medir();
 })();
 </script>
 </body>
