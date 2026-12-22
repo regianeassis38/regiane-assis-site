@@ -351,6 +351,14 @@
   .pg-cta .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
   .pg-voltar{display:inline-flex;align-items:center;gap:8px;margin-top:34px;font-size:.9rem;font-weight:600;color:var(--verde);text-decoration:none}
   .pg-voltar:hover{color:var(--bronze)}
+  .pg-empresas{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .pg-empresa{background:#202020;border-radius:var(--raio);overflow:hidden;border:1px solid rgba(255,255,255,.08);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+  .pg-empresa:hover{transform:translateY(-6px);box-shadow:var(--sombra)}
+  .pg-empresa img{width:100%;aspect-ratio:1/1;object-fit:cover}
+  .pg-empresa div{padding:24px 26px 28px}
+  .pg-empresa h3{font-size:1.4rem;color:#fff;margin-bottom:6px}
+  .pg-empresa p{font-size:.92rem;color:#B9D1C9}
+  @media (max-width:900px){.pg-empresas{grid-template-columns:1fr}}
   @media (max-width:1024px){
     .pg-etapas{grid-template-columns:1fr 1fr}
     .pg-principios{grid-template-columns:1fr}
@@ -514,6 +522,30 @@
         <h3>Implementação e acompanhamento</h3>
         <p>Ações práticas, acompanhamento da evolução e avaliação dos indicadores definidos.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- EMPRESAS -->
+<section id="empresas">
+  <div class="wrap">
+    <div class="pg-sec-cab">
+      <span class="eyebrow revela">Empresas</span>
+      <h2 class="revela">Empresas e projetos.</h2>
+    </div>
+    <div class="pg-empresas">
+      <article class="pg-empresa revela">
+        <img src="assets/cliente-af-vertice.png" alt="Logotipo AF Vértice" width="480" height="480" loading="lazy">
+        <div><h3>AF Vértice</h3></div>
+      </article>
+      <article class="pg-empresa revela d1">
+        <img src="assets/cliente-trafego-master.png" alt="Logotipo Tráfego Master" width="480" height="475" loading="lazy">
+        <div><h3>Tráfego Master</h3><p>Criação de sites e ferramentas.</p></div>
+      </article>
+      <article class="pg-empresa revela d2">
+        <img src="assets/cliente-orqiva.png" alt="Logotipo Orqiva" width="480" height="460" loading="lazy">
+        <div><h3>Orqiva</h3></div>
+      </article>
     </div>
   </div>
 </section>
